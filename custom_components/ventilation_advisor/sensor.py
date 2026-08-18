@@ -6,6 +6,7 @@ import math
 
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
@@ -428,7 +429,7 @@ class RoomVolumeSensor(VentilationSensorBase):
 
     _attr_icon = "mdi:cube-outline"
     _attr_native_unit_of_measurement = "m³"
-    _attr_entity_category = "diagnostic"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, entry: ConfigEntry, room: dict):
         """Initialize."""

@@ -199,7 +199,10 @@ class VentilationOptionsFlowHandler(config_entries.OptionsFlow):
         return vol.Schema(
             {
                 vol.Optional(CONF_ROOM_NAME, default=defaults.get(CONF_ROOM_NAME, "")): str,
-                vol.Optional(CONF_AREA_ID, default=defaults.get(CONF_AREA_ID)): selector.AreaSelector(),
+                vol.Optional(
+                    CONF_AREA_ID,
+                    description={"suggested_value": defaults.get(CONF_AREA_ID)},
+                ): selector.AreaSelector(),
                 vol.Required(
                     CONF_FLOOR_AREA,
                     default=defaults.get(CONF_FLOOR_AREA, 20.0),
@@ -245,17 +248,13 @@ class VentilationOptionsFlowHandler(config_entries.OptionsFlow):
         )
 
     async def async_step_room_sensors(self, user_input=None):
-        """Step 2: Sensors (filtered by area if possible)."""
+        """Step 2: Sensors."""
         if user_input is not None:
             self._temp_room_data.update(user_input)
             return await self.async_step_room_advanced()
 
-        area_id = self._temp_room_data.get(CONF_AREA_ID)
-
         def filtered_selector(domain, device_class):
             config = {"domain": domain, "device_class": device_class}
-            if area_id:
-                config["area"] = area_id
             return selector.EntitySelector(selector.EntitySelectorConfig(**config))
 
         return self.async_show_form(
@@ -264,15 +263,15 @@ class VentilationOptionsFlowHandler(config_entries.OptionsFlow):
                 {
                     vol.Required(
                         CONF_INDOOR_TEMP,
-                        default=self._temp_room_data.get(CONF_INDOOR_TEMP),
+                        description={"suggested_value": self._temp_room_data.get(CONF_INDOOR_TEMP)},
                     ): filtered_selector("sensor", "temperature"),
                     vol.Required(
                         CONF_INDOOR_HUMIDITY,
-                        default=self._temp_room_data.get(CONF_INDOOR_HUMIDITY),
+                        description={"suggested_value": self._temp_room_data.get(CONF_INDOOR_HUMIDITY)},
                     ): filtered_selector("sensor", "humidity"),
                     vol.Optional(
                         CONF_CO2_SENSOR,
-                        default=self._temp_room_data.get(CONF_CO2_SENSOR),
+                        description={"suggested_value": self._temp_room_data.get(CONF_CO2_SENSOR)},
                     ): filtered_selector("sensor", "carbon_dioxide"),
                 }
             ),
